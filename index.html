@@ -43,6 +43,10 @@
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>Log Monthly Deposit</span>
         </button>
+        <button id="btnLockAction" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-medium transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span id="btnLockLabel">Set Password</span>
+        </button>
         <button id="btnOpenReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-medium transition">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           <span>Reset</span>
@@ -314,12 +318,29 @@
 
       <!-- Contribution History Table -->
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Contribution History</h2>
-            <p class="text-xs text-slate-500">Every deposit updates your portfolio totals and rebalancing drift.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Contribution History</h2>
+              <p class="text-xs text-slate-500">Every deposit updates your portfolio totals and rebalancing drift.</p>
+            </div>
+            <span id="historyTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap">0 entries</span>
           </div>
-          <span id="historyTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 entries</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+            <button id="btnBackupJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Backup JSON</span>
+            </button>
+            <label for="inputRestoreJson" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-teal-700 text-teal-700 hover:bg-teal-50 text-xs font-semibold cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Restore JSON</span>
+            </label>
+            <input id="inputRestoreJson" type="file" accept=".json,application/json" class="hidden" />
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -474,6 +495,63 @@
     </div>
   </div>
 
+  <!-- In-page Password Settings Modal -->
+  <div id="passwordModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="passwordModalTitle" class="text-base font-bold text-slate-900">Set App Password</h3>
+        <button id="btnClosePasswordModal" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">
+        Locks your tracker on this browser so others using this device cannot view your balances. Note: browser storage is local to this device.
+      </p>
+      <form id="passwordForm" class="space-y-3">
+        <div id="currentPwdGroup" class="hidden">
+          <label for="inputCurrentPwd" class="block text-xs font-semibold text-slate-600 mb-1">Current Password</label>
+          <input id="inputCurrentPwd" type="password" autocomplete="current-password" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label for="inputNewPwd" class="block text-xs font-semibold text-slate-600 mb-1">New Password (min 4 chars)</label>
+          <input id="inputNewPwd" type="password" autocomplete="new-password" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label for="inputConfirmPwd" class="block text-xs font-semibold text-slate-600 mb-1">Confirm New Password</label>
+          <input id="inputConfirmPwd" type="password" autocomplete="new-password" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <p id="passwordFormError" class="text-xs text-rose-600 hidden"></p>
+        <div class="flex items-center justify-between pt-2">
+          <button id="btnRemovePwd" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-800">Remove Password</button>
+          <div class="flex gap-2 ml-auto">
+            <button id="btnLockNowFromModal" type="button" class="hidden px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Lock Now</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">Save Password</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-Screen Lock Overlay -->
+  <div id="lockOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Wealth Plan Locked</h2>
+        <p class="text-xs text-slate-500 mt-1">Enter your password to view your balances and projections.</p>
+      </div>
+      <form id="unlockForm" class="space-y-3 text-left">
+        <div>
+          <label for="inputUnlockPwd" class="sr-only">Password</label>
+          <input id="inputUnlockPwd" type="password" placeholder="Enter password" autocomplete="current-password" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <p id="unlockError" class="text-xs text-rose-600 hidden"></p>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition">Unlock Tracker</button>
+      </form>
+      <button id="btnForgotReset" type="button" class="text-xs text-slate-500 hover:text-rose-600 underline">Forgot password? Reset tracker</button>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'ke_wealth_plan_v1';
 
@@ -506,7 +584,8 @@
         targets: { equities: 55, fixedIncome: 35, liquid: 10 },
         balances: { equities: 0, fixedIncome: 0, liquid: 0 },
         contributions: [],
-        checklist: DEFAULT_CHECKLIST.map(item => ({ ...item }))
+        checklist: DEFAULT_CHECKLIST.map(item => ({ ...item })),
+        passwordHash: null
       };
     }
 
@@ -1112,11 +1191,201 @@
       showToast('Tracker reset to defaults');
     });
 
+    // Password Hashing & Lock Helpers
+    async function hashPassword(pwd) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode('ke-wealth-salt:' + pwd);
+          const digest = await window.crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      let h = 0;
+      for (let i = 0; i < pwd.length; i++) {
+        h = ((h << 5) - h) + pwd.charCodeAt(i);
+        h |= 0;
+      }
+      return 'fb_' + String(h);
+    }
+
+    function updateLockButtonUI() {
+      const lbl = document.getElementById('btnLockLabel');
+      if (lbl) {
+        lbl.textContent = state.passwordHash ? 'Lock / Password' : 'Set Password';
+      }
+    }
+
+    function showLockOverlay() {
+      document.getElementById('inputUnlockPwd').value = '';
+      document.getElementById('unlockError').classList.add('hidden');
+      document.getElementById('lockOverlay').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputUnlockPwd').focus(), 50);
+    }
+
+    function openPasswordModal() {
+      const hasPwd = Boolean(state.passwordHash);
+      document.getElementById('passwordModalTitle').textContent = hasPwd ? 'Manage App Password' : 'Set App Password';
+      document.getElementById('currentPwdGroup').classList.toggle('hidden', !hasPwd);
+      document.getElementById('btnRemovePwd').classList.toggle('hidden', !hasPwd);
+      document.getElementById('btnLockNowFromModal').classList.toggle('hidden', !hasPwd);
+      document.getElementById('inputCurrentPwd').value = '';
+      document.getElementById('inputNewPwd').value = '';
+      document.getElementById('inputConfirmPwd').value = '';
+      document.getElementById('passwordFormError').classList.add('hidden');
+      document.getElementById('passwordModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnLockAction').addEventListener('click', openPasswordModal);
+    document.getElementById('btnClosePasswordModal').addEventListener('click', () => {
+      document.getElementById('passwordModal').classList.add('hidden');
+    });
+
+    document.getElementById('btnLockNowFromModal').addEventListener('click', () => {
+      document.getElementById('passwordModal').classList.add('hidden');
+      showLockOverlay();
+    });
+
+    document.getElementById('passwordForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('passwordFormError');
+      errEl.classList.add('hidden');
+      const cur = document.getElementById('inputCurrentPwd').value;
+      const nxt = document.getElementById('inputNewPwd').value;
+      const conf = document.getElementById('inputConfirmPwd').value;
+
+      if (state.passwordHash) {
+        const curHash = await hashPassword(cur);
+        if (curHash !== state.passwordHash) {
+          errEl.textContent = 'Current password is incorrect.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+      if (nxt.length < 4) {
+        errEl.textContent = 'Password must be at least 4 characters.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (nxt !== conf) {
+        errEl.textContent = 'New passwords do not match.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      state.passwordHash = await hashPassword(nxt);
+      saveState();
+      updateLockButtonUI();
+      document.getElementById('passwordModal').classList.add('hidden');
+      showToast('Password saved');
+    });
+
+    document.getElementById('btnRemovePwd').addEventListener('click', async () => {
+      const errEl = document.getElementById('passwordFormError');
+      errEl.classList.add('hidden');
+      const cur = document.getElementById('inputCurrentPwd').value;
+      const curHash = await hashPassword(cur);
+      if (curHash !== state.passwordHash) {
+        errEl.textContent = 'Enter your current password to remove the lock.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      state.passwordHash = null;
+      saveState();
+      updateLockButtonUI();
+      document.getElementById('passwordModal').classList.add('hidden');
+      showToast('Password lock removed');
+    });
+
+    document.getElementById('unlockForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const pwd = document.getElementById('inputUnlockPwd').value;
+      const hash = await hashPassword(pwd);
+      if (hash === state.passwordHash) {
+        document.getElementById('lockOverlay').classList.add('hidden');
+        document.getElementById('unlockError').classList.add('hidden');
+      } else {
+        const err = document.getElementById('unlockError');
+        err.textContent = 'Incorrect password. Please try again.';
+        err.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btnForgotReset').addEventListener('click', () => {
+      document.getElementById('lockOverlay').classList.add('hidden');
+      document.getElementById('resetModal').classList.remove('hidden');
+    });
+
+    // Export CSV & Backup/Restore JSON
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const header = ['Date', 'Note', 'Equities (KES)', 'Fixed Income (KES)', 'Liquid Reserves (KES)', 'Total (KES)'];
+      const rows = state.contributions.map(c => {
+        const tot = (c.equities || 0) + (c.fixedIncome || 0) + (c.liquid || 0);
+        const safeNote = '"' + String(c.note || 'Monthly deposit').replace(/"/g, '""') + '"';
+        return [c.date, safeNote, c.equities || 0, c.fixedIncome || 0, c.liquid || 0, tot].join(',');
+      });
+      const csv = [header.join(','), ...rows].join('\n');
+      triggerDownload('wealth-plan-contributions.csv', csv, 'text/csv;charset=utf-8;');
+      showToast('Exported CSV');
+    });
+
+    document.getElementById('btnBackupJson').addEventListener('click', () => {
+      const payload = JSON.stringify(state, null, 2);
+      triggerDownload('wealth-plan-backup.json', payload, 'application/json');
+      showToast('Downloaded JSON backup');
+    });
+
+    document.getElementById('inputRestoreJson').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.balances || !parsed.targets) {
+            showToast('Invalid backup file');
+            return;
+          }
+          state = {
+            ...getDefaultState(),
+            ...parsed,
+            targets: { ...getDefaultState().targets, ...(parsed.targets || {}) },
+            balances: { ...getDefaultState().balances, ...(parsed.balances || {}) },
+            contributions: Array.isArray(parsed.contributions) ? parsed.contributions : [],
+            checklist: Array.isArray(parsed.checklist) && parsed.checklist.length ? parsed.checklist : getDefaultState().checklist
+          };
+          saveState();
+          renderAll();
+          updateLockButtonUI();
+          showToast('Backup restored successfully');
+        } catch (err) {
+          showToast('Could not parse backup file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('contribDate').value = new Date().toISOString().slice(0, 10);
       renderGlossary();
       renderAll();
+      updateLockButtonUI();
+      if (state.passwordHash) {
+        showLockOverlay();
+      }
       if (window.lucide) {
         window.lucide.createIcons();
       }
