@@ -619,6 +619,10 @@
     }
 
     function renderCharts() {
+      if (typeof Chart === 'undefined') {
+        document.getElementById('allocChartSubtitle').textContent = 'Chart library unavailable offline; allocation calculations still update live.';
+        return;
+      }
       const total = getTotalBalance();
       const actualEqPct = total > 0 ? Number(((state.balances.equities / total) * 100).toFixed(1)) : 0;
       const actualFiPct = total > 0 ? Number(((state.balances.fixedIncome / total) * 100).toFixed(1)) : 0;
